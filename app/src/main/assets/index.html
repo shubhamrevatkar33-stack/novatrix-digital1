@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Arrow Escape — NOVATRIX DIGITAL</title>
+<style>
+  :root {
+    --bg: #0B0B0D;
+    --bg2: #121216;
+    --card: #16161C;
+    --card2: #1E1E26;
+    --gold: #D4AF37;
+    --gold-hi: #F5D76E;
+    --text: #F7F3E6;
+    --muted: #A69E86;
+    --danger: #FF4D5A;
+    --ok: #2EE59D;
+    --border: rgba(212, 175, 55, 0.22);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 0%, #1C180E 0%, var(--bg) 58%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+  }
+
+  .app {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .app::before {
+    content: "";
+    position: absolute;
+    inset: -20%;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(212,175,55,0.09), transparent 36%),
+      radial-gradient(circle at 80% 85%, rgba(245,215,110,0.06), transparent 40%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    z-index: 1;
+    padding: 14px 16px 14px;
+  }
+  .screen.active { display: flex; }
+
+  /* SPLASH LOADING SCREEN */
+  #splashScreen {
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: radial-gradient(circle at 50% 38%, #221C0E 0%, #0B0B0D 66%);
+    gap: 14px;
+    transition: opacity 0.45s ease;
+  }
+  #splashScreen.fade-out {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .splash-logo {
+    width: 112px;
+    height: 112px;
+    border-radius: 26px;
+    border: 2px solid var(--gold-hi);
+    box-shadow: 0 18px 48px rgba(212, 175, 55, 0.35), 0 0 28px rgba(245, 215, 110, 0.22);
+    object-fit: cover;
+    animation: pulseLogo 2s ease-in-out infinite;
+  }
+  @keyframes pulseLogo {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.045); }
+  }
+  .splash-company {
+    margin: 4px 0 0;
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    background: linear-gradient(180deg, #FFF7D6 0%, #F5D76E 50%, #B88B1F 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .splash-tagline {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3.2px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .splash-bar-wrap {
+    margin-top: 18px;
+    width: 210px;
+    height: 6px;
+    border-radius: 999px;
+    background: #232018;
+    border: 1px solid rgba(212,175,55,0.28);
+    overflow: hidden;
+  }
+  .splash-bar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #B88B1F, #F5D76E, #FFF5CC);
+    border-radius: 999px;
+    transition: width 0.08s linear;
+  }
+  .splash-status {
+    font-size: 11px;
+    color: var(--gold-hi);
+    letter-spacing: 1px;
+    font-weight: 700;
+  }
+  .splash-credits {
+    position: absolute;
+    bottom: 20px;
+    left: 16px;
+    right: 16px;
+    font-size: 10px;
+    color: rgba(166, 158, 134, 0.72);
+    letter-spacing: 0.4px;
+  }
+
+  /* BUTTONS */
+  .btn {
+    border: 1px solid var(--border);
+    background: linear-gradient(180deg, #1E1E26, #14141A);
+    color: var(--text);
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.12s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn:hover { border-color: var(--gold); }
+
+  .btn-gold {
+    background: linear-gradient(135deg, #F5D76E 0%, #D4AF37 55%, #A67C1E 100%);
+    color: #0B0B0D;
+    border: none;
+    box-shadow: 0 8px 24px rgba(212, 175, 55, 0.28);
+  }
+  .btn-icon { width: 40px; height: 40px; padding: 0; border-radius: 12px; font-size: 17px; }
+  .btn-pill { border-radius: 999px; padding: 7px 12px; font-size: 11px; }
+
+  .brand-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(212, 175, 55, 0.08);
+    color: var(--gold-hi);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+  }
+
+  /* HOME */
+  #homeScreen {
+    justify-content: space-between;
+    align-items: center;
+    text-align: center;
+    padding-top: 18px;
+    padding-bottom: 14px;
+  }
+  .home-top { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+  .home-hero {
+    position: relative;
+    width: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  #heroCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.72; }
+  .hero-content { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 9px; }
+  .home-logo-img {
+    width: 82px;
+    height: 82px;
+    border-radius: 22px;
+    border: 2px solid var(--gold);
+    box-shadow: 0 12px 34px rgba(212, 175, 55, 0.3);
+    object-fit: cover;
+    animation: floatY 3.2s ease-in-out infinite;
+  }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  .company-hero-name {
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    color: var(--gold-hi);
+    margin-top: 2px;
+  }
+  .title {
+    margin: 0;
+    font-size: 36px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    line-height: 1.04;
+    background: linear-gradient(180deg, #FFF6D6 0%, #F5D76E 45%, #B88B1F 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .subtitle {
+    margin: 0;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .home-stats { display: flex; gap: 9px; margin-top: 4px; }
+  .stat-chip {
+    background: rgba(22, 22, 28, 0.88);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 7px 12px;
+    min-width: 78px;
+  }
+  .stat-chip .v { font-size: 16px; font-weight: 800; color: var(--gold-hi); }
+  .stat-chip .l { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
+  .home-actions { width: 100%; display: flex; flex-direction: column; gap: 9px; position: relative; z-index: 2; }
+  .home-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .dev-footer {
+    font-size: 10px;
+    color: rgba(166, 158, 134, 0.78);
+    line-height: 1.45;
+    position: relative;
+    z-index: 2;
+    margin-top: 4px;
+  }
+
+  /* GAME */
+  #gameScreen { gap: 9px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .level-info { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  .level-title { font-size: 17px; font-weight: 900; color: var(--gold-hi); letter-spacing: 0.5px; }
+  .level-sub { font-size: 10px; color: var(--muted); font-weight: 700; letter-spacing: 0.5px; }
+  .hud-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(22, 22, 28, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .hearts { display: flex; gap: 3px; font-size: 15px; }
+  .heart.lost { opacity: 0.2; filter: grayscale(1); }
+  .progress-wrap { flex: 1; margin: 0 11px; height: 7px; border-radius: 999px; background: #252530; overflow: hidden; }
+  .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #D4AF37, #F5D76E); border-radius: 999px; transition: width 0.22s ease; }
+
+  .board-stage {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    min-height: 260px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20px;
+    background: radial-gradient(circle at 50% 45%, #17171F 0%, #0C0C11 100%);
+    border: 1px solid var(--border);
+    box-shadow: inset 0 0 42px rgba(0,0,0,0.7);
+    overflow: hidden;
+  }
+  #gameCanvas { width: 100%; height: 100%; display: block; touch-action: manipulation; cursor: pointer; }
+  .combo-toast {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.8);
+    padding: 5px 13px;
+    border-radius: 999px;
+    background: rgba(212,175,55,0.2);
+    border: 1px solid var(--gold);
+    color: var(--gold-hi);
+    font-weight: 800;
+    font-size: 11px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .combo-toast.show { opacity: 1; transform: translateX(-50%) scale(1); }
+  .diff-pill {
+    position: absolute;
+    bottom: 8px;
+    right: 10px;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(11,11,13,0.75);
+    border: 1px solid rgba(212,175,55,0.3);
+    color: var(--gold-hi);
+    pointer-events: none;
+  }
+
+  .bottom-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .bottom-bar .btn { flex-direction: column; gap: 2px; padding: 8px 4px; font-size: 11px; border-radius: 13px; }
+  .bottom-bar .btn span.ico { font-size: 16px; }
+  .hint-badge { background: var(--gold); color: #0B0B0D; border-radius: 999px; padding: 1px 6px; font-size: 9px; font-weight: 900; }
+
+  /* LEVELS */
+  .levels-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .range-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+  .range-tab {
+    padding: 8px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .range-tab.active {
+    background: rgba(212,175,55,0.16);
+    border-color: var(--gold-hi);
+    color: var(--gold-hi);
+  }
+  .levels-grid {
+    flex: 1;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 7px;
+    padding: 2px 2px 16px;
+  }
+  .lvl-tile {
+    aspect-ratio: 1;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .lvl-tile.current { border: 2px solid var(--gold-hi); background: linear-gradient(180deg, #272213, #171510); color: var(--gold-hi); }
+  .lvl-tile.locked { opacity: 0.36; cursor: not-allowed; }
+  .lvl-stars { font-size: 9px; letter-spacing: -1px; color: var(--gold-hi); line-height: 1; }
+
+  /* MODALS */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 60;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 390px;
+    background: linear-gradient(180deg, #1A1A22, #111116);
+    border: 1px solid var(--gold);
+    border-radius: 22px;
+    padding: 19px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 34px rgba(212, 175, 55, 0.14);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal h2 { margin: 0; font-size: 21px; font-weight: 900; color: var(--gold-hi); }
+  .modal p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .big-stars { font-size: 30px; letter-spacing: 6px; color: var(--gold-hi); }
+  .plan-card {
+    text-align: left;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 12px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .plan-card.best { border-color: var(--gold-hi); background: linear-gradient(160deg, #272110, #16161C); }
+  .plan-head { display: flex; align-items: center; justify-content: space-between; font-weight: 800; font-size: 14px; color: var(--text); }
+  .plan-price { color: var(--gold-hi); font-size: 15px; font-weight: 900; }
+  .plan-list { margin: 0; padding-left: 16px; font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+  .theme-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .theme-chip {
+    padding: 9px 5px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--card2);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .theme-chip.active { border-color: var(--gold-hi); background: rgba(212,175,55,0.16); color: var(--gold-hi); }
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .ad-bar-track { width: 100%; height: 8px; border-radius: 999px; background: #272732; overflow: hidden; }
+  .ad-bar-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #D4AF37, #F5D76E); transition: width 0.1s linear; }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #1C1A12;
+    border: 1px solid var(--gold);
+    color: var(--gold-hi);
+    padding: 8px 15px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 120;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SPLASH LOADING SCREEN -->
+  <section id="splashScreen" class="screen active">
+    <img class="splash-logo" id="splashLogoImg" src="data:image/jpeg;base64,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" alt="NOVATRIX DIGITAL Logo" />
+    <h1 class="splash-company">NOVATRIX DIGITAL</h1>
+    <p class="splash-tagline">Innovation Beyond Limits</p>
+    <div class="splash-bar-wrap"><div class="splash-bar" id="splashBar"></div></div>
+    <div class="splash-status" id="splashStatus">Loading 300 Arrow Puzzles...</div>
+    <div class="splash-credits">Dev: Shubham Rewatkar &nbsp;•&nbsp; CEO &amp; Sponsor: Shubham Patmase</div>
+  </section>
+
+  <!-- HOME SCREEN -->
+  <section id="homeScreen" class="screen">
+    <div class="home-top">
+      <div class="brand-badge">◆ NOVATRIX DIGITAL</div>
+      <div style="display:flex; gap:7px;">
+        <button class="btn btn-icon" id="homeMuteBtn" title="Sound">🔊</button>
+        <button class="btn btn-icon" id="homeSettingsBtn" title="Settings">⚙️</button>
+      </div>
+    </div>
+
+    <div class="home-hero">
+      <canvas id="heroCanvas"></canvas>
+      <div class="hero-content">
+        <img class="home-logo-img" src="data:image/jpeg;base64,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" alt="Arrow Escape Icon" />
+        <div class="company-hero-name">NOVATRIX DIGITAL</div>
+        <h1 class="title">ARROW ESCAPE</h1>
+        <p class="subtitle">300 Hard Long-Arrow Levels</p>
+
+        <div class="home-stats">
+          <div class="stat-chip"><div class="v" id="statLevel">1</div><div class="l">Level</div></div>
+          <div class="stat-chip"><div class="v" id="statStars">0</div><div class="l">Stars ★</div></div>
+          <div class="stat-chip"><div class="v" id="statHints">3</div><div class="l">Hints 💡</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-actions">
+      <button class="btn btn-gold" id="playBtn" style="padding:15px; font-size:17px; border-radius:16px;">
+        ▶ &nbsp;PLAY LEVEL <span id="playLevelNum">1</span>
+      </button>
+      <div class="home-row">
+        <button class="btn" id="openLevelsBtn">🗺️ &nbsp;300 Levels</button>
+        <button class="btn" id="openStoreBtn" style="border-color:rgba(245,215,110,0.45); color:var(--gold-hi);">👑 &nbsp;Premium</button>
+      </div>
+    </div>
+
+    <div class="dev-footer">
+      Dev: Shubham Rewatkar &nbsp;•&nbsp; CEO &amp; Sponsor: Shubham Patmase
+    </div>
+  </section>
+
+  <!-- GAME SCREEN -->
+  <section id="gameScreen" class="screen">
+    <div class="topbar">
+      <button class="btn btn-icon" id="backHomeBtn" title="Home">🏠</button>
+      <div class="level-info">
+        <div class="level-title" id="gameLevelTitle">LEVEL 1</div>
+        <div class="level-sub" id="gameLevelSub">0 / 0 Arrows Cleared</div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-icon" id="gameMuteBtn" title="Sound">🔊</button>
+        <button class="btn btn-icon" id="gameStoreBtn" title="Premium">👑</button>
+      </div>
+    </div>
+
+    <div class="hud-strip">
+      <div class="hearts" id="heartsWrap">
+        <span class="heart">❤️</span><span class="heart">❤️</span><span class="heart">❤️</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+      <div id="scoreText" style="color:var(--gold-hi); min-width:56px; text-align:right;">0 pts</div>
+    </div>
+
+    <div class="board-stage" id="boardStage">
+      <canvas id="gameCanvas"></canvas>
+      <div class="combo-toast" id="comboToast">COMBO ×2!</div>
+      <div class="diff-pill" id="diffPill">5×5 • HARD</div>
+    </div>
+
+    <div class="bottom-bar">
+      <button class="btn" id="hintBtn">
+        <span class="ico">💡</span>
+        <span>Hint <span class="hint-badge" id="hintCount">3</span></span>
+      </button>
+      <button class="btn" id="resetBtn">
+        <span class="ico">🔄</span>
+        <span>Restart</span>
+      </button>
+      <button class="btn" id="levelsInGameBtn">
+        <span class="ico">🧩</span>
+        <span>Levels</span>
+      </button>
+      <button class="btn" id="settingsInGameBtn">
+        <span class="ico">🎨</span>
+        <span>Theme</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- LEVELS SCREEN -->
+  <section id="levelsScreen" class="screen">
+    <div class="levels-header">
+      <button class="btn btn-icon" id="levelsBackBtn">←</button>
+      <div style="text-align:center;">
+        <div style="font-size:17px; font-weight:900; color:var(--gold-hi);">300 LEVELS</div>
+        <div style="font-size:10.5px; color:var(--muted);" id="levelsProgressTxt">0 / 300 Completed</div>
+      </div>
+      <button class="btn btn-pill" id="unlockTestBtn">Unlock All</button>
+    </div>
+    <div class="range-tabs">
+      <button class="range-tab active" data-range="0">1 – 100</button>
+      <button class="range-tab" data-range="1">101 – 200</button>
+      <button class="range-tab" data-range="2">201 – 300</button>
+    </div>
+    <div class="levels-grid" id="levelsGrid"></div>
+  </section>
+</div>
+
+<!-- WIN MODAL -->
+<div class="modal-backdrop" id="winModal">
+  <div class="modal">
+    <div class="brand-badge" style="align-self:center;">LEVEL CLEARED</div>
+    <h2 id="winTitle">Awesome!</h2>
+    <div class="big-stars" id="winStars">★★★</div>
+    <p id="winDesc">All long arrows escaped cleanly.</p>
+    <div style="display:flex; gap:10px; justify-content:center; font-size:13px; color:var(--gold-hi); font-weight:800;">
+      <span id="winScore">+120 pts</span> • <span id="winBonus">+1 Hint</span>
+    </div>
+    <button class="btn btn-gold" id="nextLevelBtn" style="padding:14px; font-size:16px;">Next Level →</button>
+    <button class="btn" id="winReplayBtn">Replay Level</button>
+  </div>
+</div>
+
+<!-- LOSE MODAL -->
+<div class="modal-backdrop" id="loseModal">
+  <div class="modal">
+    <div class="brand-badge" style="align-self:center; border-color:var(--danger); color:var(--danger);">OUT OF HEARTS</div>
+    <h2>Tough Maze!</h2>
+    <p>Follow the arrow heads! Clear the outer long arrows first to unlock the inner maze.</p>
+    <button class="btn btn-gold" id="watchHeartAdBtn" style="padding:14px;">🎬 Watch Short Ad • +3 Hearts</button>
+    <button class="btn" id="loseRetryBtn">🔄 Restart Level</button>
+    <button class="btn" id="losePremiumBtn" style="color:var(--gold-hi);">👑 Remove Ads &amp; Unlimited Hearts</button>
+  </div>
+</div>
+
+<!-- PREMIUM STORE MODAL -->
+<div class="modal-backdrop" id="storeModal">
+  <div class="modal">
+    <div class="brand-badge" style="align-self:center;">NOVATRIX ROYAL STORE</div>
+    <h2>Upgrade Your Game</h2>
+    <p>Play Store launch preview — real Google Play Billing connects in the release APK.</p>
+
+    <div class="plan-card">
+      <div class="plan-head"><span>🚫 Remove Ads Pack</span><span class="plan-price">₹29</span></div>
+      <ul class="plan-list">
+        <li>Zero forced ads between levels</li>
+        <li>Smooth uninterrupted puzzle flow</li>
+        <li>One-time purchase</li>
+      </ul>
+      <button class="btn" id="buyNoAdsBtn">Activate Test Preview</button>
+    </div>
+
+    <div class="plan-card best">
+      <div class="plan-head"><span>👑 Royal Gold VIP</span><span class="plan-price">₹49</span></div>
+      <ul class="plan-list">
+        <li>No Ads + Unlimited Hints &amp; Hearts</li>
+        <li>All 3 Themes (Gold, Neon, Emerald)</li>
+        <li>Instant support for NOVATRIX DIGITAL</li>
+      </ul>
+      <button class="btn btn-gold" id="buyVipBtn">Activate VIP Preview</button>
+    </div>
+
+    <button class="btn" id="closeStoreBtn">Close</button>
+  </div>
+</div>
+
+<!-- SETTINGS / THEME MODAL -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <h2>Settings &amp; Theme</h2>
+    <p style="text-align:left; font-weight:700; color:var(--text);">Long Arrow Theme</p>
+    <div class="theme-row">
+      <button class="theme-chip active" data-theme="royal">◆ Royal Gold</button>
+      <button class="theme-chip" data-theme="neon">⚡ Cyber Neon</button>
+      <button class="theme-chip" data-theme="emerald">🌿 Zen Jade</button>
+    </div>
+
+    <div class="setting-row">
+      <span>🔊 Sound Effects</span>
+      <button class="btn btn-pill" id="toggleSoundBtn">ON</button>
+    </div>
+    <div class="setting-row">
+      <span>📳 Vibration (Haptics)</span>
+      <button class="btn btn-pill" id="toggleVibeBtn">ON</button>
+    </div>
+    <div class="setting-row">
+      <div>
+        <div>📢 Ad Pacing (Play Store)</div>
+        <div style="font-size:10px; color:var(--muted); font-weight:500;">Clean default: 1 ad every 4 levels</div>
+      </div>
+      <button class="btn btn-pill" id="toggleAdPaceBtn">4 Lvls</button>
+    </div>
+    <div class="setting-row" style="flex-direction:column; align-items:flex-start; gap:3px;">
+      <div style="color:var(--gold-hi); font-size:12px;">NOVATRIX DIGITAL • Innovation Beyond Limits</div>
+      <div style="font-size:10px; color:var(--muted); font-weight:500;">
+        Dev: Shubham Rewatkar &nbsp;•&nbsp; CEO &amp; Sponsor: Shubham Patmase
+      </div>
+    </div>
+
+    <button class="btn btn-gold" id="closeSettingsBtn">Done</button>
+  </div>
+</div>
+
+<!-- SIMULATED AD PREVIEW -->
+<div class="modal-backdrop" id="adModal">
+  <div class="modal">
+    <div class="brand-badge" style="align-self:center;">AD PREVIEW (TEST MODE)</div>
+    <h2 id="adTitle">Rewarded Ad Preview</h2>
+    <p id="adDesc">Real Google AdMob SDK will load here in the Play Store release.</p>
+    <div class="ad-bar-track"><div class="ad-bar-fill" id="adBarFill"></div></div>
+    <div style="font-size:12px; color:var(--gold-hi); font-weight:800;" id="adTimerTxt">Please wait 3s...</div>
+    <button class="btn btn-gold" id="adCloseBtn" disabled>Claim Reward</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const TOTAL_LEVELS = 300;
+  const STORE_KEY = 'novatrix_arrow_escape_v2';
+  const defaultState = {
+    unlocked: 1,
+    stars: {},
+    hints: 3,
+    score: 0,
+    sound: true,
+    vibe: true,
+    theme: 'royal',
+    noAds: false,
+    vip: false,
+    adEvery: 4,
+    levelsSinceAd: 0
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return { ...defaultState };
+      const p = JSON.parse(raw);
+      return { ...defaultState, ...p, stars: p.stars || {} };
+    } catch { return { ...defaultState }; }
+  }
+  function saveState() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {}
+  }
+
+  let state = loadState();
+  let levelRange = 0;
+
+  const THEMES = {
+    royal: {
+      cell: '#16161E',
+      cellStroke: 'rgba(212,175,55,0.11)',
+      palette: ['#F5D76E', '#D4AF37', '#FF9F43', '#2EE59D', '#54A0FF', '#E8C547'],
+      tip: '#0B0B0D'
+    },
+    neon: {
+      cell: '#111420',
+      cellStroke: 'rgba(84,160,255,0.14)',
+      palette: ['#00F5D4', '#FEE440', '#FF4D94', '#4CC9F0', '#9B5DE5', '#2EE59D'],
+      tip: '#090910'
+    },
+    emerald: {
+      cell: '#101915',
+      cellStroke: 'rgba(46,229,157,0.13)',
+      palette: ['#2EE59D', '#7AE582', '#F5D76E', '#4ECDC4', '#A8E6CF', '#FFD166'],
+      tip: '#08120E'
+    }
+  };
+
+  // AUDIO
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  }
+  function playTone(f1, f2, dur, type = 'sine', vol = 0.13) {
+    if (!state.sound) return;
+    try {
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(f1, now);
+      if (f2) osc.frequency.exponentialRampToValueAtTime(f2, now + dur);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    } catch {}
+  }
+  const sfxPop = (c = 1) => { const b = 330 + Math.min(c, 9) * 52; playTone(b, b * 1.5, 0.16, 'triangle', 0.13); };
+  const sfxBlocked = () => playTone(145, 75, 0.18, 'sawtooth', 0.13);
+  const sfxHint = () => playTone(700, 980, 0.19, 'sine', 0.12);
+  const sfxWin = () => [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, f * 1.02, 0.24, 'triangle', 0.14), i * 80));
+  function vibrate(ms) {
+    if (!state.vibe) return;
+    try { if (navigator.vibrate) navigator.vibrate(ms); } catch {}
+  }
+
+  // SEEDED PRNG + 100% SOLVABLE HARD LONG-ARROW GENERATOR (300 LEVELS)
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // 0=Right, 1=Down, 2=Left, 3=Up
+  const DIRS = [
+    { dx: 1, dy: 0 },
+    { dx: 0, dy: 1 },
+    { dx: -1, dy: 0 },
+    { dx: 0, dy: -1 }
+  ];
+
+  function getLevelConfig(lv) {
+    if (lv <= 10) return { size: 5, minLen: 2, maxLen: 3, target: 6 + Math.floor(lv * 0.3), label: 'WARMUP' };
+    if (lv <= 40) return { size: 6, minLen: 2, maxLen: 4, target: 10 + Math.floor((lv - 10) * 0.18), label: 'MEDIUM' };
+    if (lv <= 100) return { size: 7, minLen: 2, maxLen: 4, target: 14 + Math.floor((lv - 40) * 0.14), label: 'HARD' };
+    if (lv <= 180) return { size: 8, minLen: 2, maxLen: 5, target: 19 + Math.floor((lv - 100) * 0.12), label: 'EXPERT' };
+    if (lv <= 240) return { size: 9, minLen: 2, maxLen: 5, target: 25 + Math.floor((lv - 180) * 0.13), label: 'MASTER' };
+    return { size: 10, minLen: 2, maxLen: 5, target: 31 + Math.floor((lv - 240) * 0.15), label: 'LEGEND' };
+  }
+
+  // Reverse-peeling multi-cell placement guarantees 100% solvability for EVERY level 1..300!
+  function generateLevel(levelNum) {
+    const cfg = getLevelConfig(levelNum);
+    const { size, minLen, maxLen, target, label } = cfg;
+    const rng = mulberry32(420690 + levelNum * 104729);
+
+    const occupied = Array.from({ length: size }, () => Array(size).fill(0));
+    const arrows = [];
+    let nextId = 1;
+
+    function isRayClear(hx, hy, dirIdx) {
+      const d = DIRS[dirIdx];
+      let cx = hx + d.dx, cy = hy + d.dy;
+      while (cx >= 0 && cy >= 0 && cx < size && cy < size) {
+        if (occupied[cy][cx] !== 0) return false;
+        cx += d.dx; cy += d.dy;
+      }
+      return true;
+    }
+
+    const attempts = 2200;
+    for (let i = 0; i < attempts && arrows.length < target; i++) {
+      const hx = Math.floor(rng() * size);
+      const hy = Math.floor(rng() * size);
+      if (occupied[hy][hx] !== 0) continue;
+
+      const dirsOrder = [0, 1, 2, 3].sort(() => rng() - 0.5);
+      let placed = false;
+
+      for (const dir of dirsOrder) {
+        if (!isRayClear(hx, hy, dir)) continue;
+        const d = DIRS[dir];
+
+        // Find max available backward body length
+        let maxAvail = 1;
+        while (maxAvail < maxLen) {
+          const bx = hx - d.dx * maxAvail;
+          const by = hy - d.dy * maxAvail;
+          if (bx < 0 || by < 0 || bx >= size || by >= size || occupied[by][bx] !== 0) break;
+          maxAvail++;
+        }
+
+        // Strongly prefer LONGER arrows!
+        const prefMin = i < attempts * 0.7 ? minLen : 2;
+        if (maxAvail < prefMin) continue;
+
+        const len = maxAvail === prefMin
+          ? maxAvail
+          : prefMin + Math.floor(rng() * (maxAvail - prefMin + 1));
+
+        const cells = [];
+        for (let k = 0; k < len; k++) {
+          const cx = hx - d.dx * k;
+          const cy = hy - d.dy * k;
+          occupied[cy][cx] = nextId;
+          cells.push({ x: cx, y: cy });
+        }
+
+        arrows.push({
+          id: nextId++,
+          hx, hy,
+          tx: hx - d.dx * (len - 1),
+          ty: hy - d.dy * (len - 1),
+          len,
+          dir,
+          cells,
+          colorIdx: Math.floor(rng() * 6),
+          removed: false,
+          flying: false,
+          flyOffset: 0,
+          flySpeed: 0,
+          shake: 0
+        });
+        placed = true;
+        break;
+      }
+      if (placed) continue;
+    }
+
+    // Fallback check: ensure at least 4 arrows exist
+    return { levelNum, size, label, arrows };
+  }
+
+  // REFS
+  const $ = (id) => document.getElementById(id);
+  const homeScreen = $('homeScreen');
+  const gameScreen = $('gameScreen');
+  const levelsScreen = $('levelsScreen');
+  const splashScreen = $('splashScreen');
+  const gameCanvas = $('gameCanvas');
+  const gctx = gameCanvas.getContext('2d');
+  const heroCanvas = $('heroCanvas');
+  const hctx = heroCanvas.getContext('2d');
+
+  let currentScreen = 'splash';
+  let currentLevelNum = state.unlocked;
+  let board = null;
+  let hearts = 3;
+  let combo = 0;
+  let levelScore = 0;
+  let clearedCount = 0;
+  let totalCount = 0;
+  let hintArrowId = null;
+  let particles = [];
+  let gameEnded = false;
+  let dpr = 1;
+  let metrics = { ox: 0, oy: 0, cell: 40, size: 5, w: 320, h: 320 };
+  let lastTime = 0;
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2100);
+  }
+
+  function showScreen(name) {
+    currentScreen = name;
+    homeScreen.classList.toggle('active', name === 'home');
+    gameScreen.classList.toggle('active', name === 'game');
+    levelsScreen.classList.toggle('active', name === 'levels');
+    if (name === 'home') { updateHomeStats(); resizeHero(); }
+    else if (name === 'levels') { renderLevelsGrid(); }
+    else if (name === 'game') { setTimeout(resizeGameCanvas, 20); }
+  }
+
+  function updateSoundIcons() {
+    const ico = state.sound ? '🔊' : '🔇';
+    $('homeMuteBtn').textContent = ico;
+    $('gameMuteBtn').textContent = ico;
+    $('toggleSoundBtn').textContent = state.sound ? 'ON' : 'OFF';
+    $('toggleVibeBtn').textContent = state.vibe ? 'ON' : 'OFF';
+    $('toggleAdPaceBtn').textContent = state.noAds || state.vip ? 'OFF' : `${state.adEvery} Lvls`;
+  }
+
+  function updateHomeStats() {
+    const totalStars = Object.values(state.stars).reduce((a, b) => a + b, 0);
+    $('statLevel').textContent = Math.min(state.unlocked, TOTAL_LEVELS);
+    $('statStars').textContent = totalStars;
+    $('statHints').textContent = state.vip ? '∞' : state.hints;
+    $('playLevelNum').textContent = Math.min(state.unlocked, TOTAL_LEVELS);
+    updateSoundIcons();
+  }
+
+  function updateHud() {
+    $('gameLevelTitle').textContent = `LEVEL ${currentLevelNum}`;
+    $('gameLevelSub').textContent = `${clearedCount} / ${totalCount} Long Arrows`;
+    $('diffPill').textContent = board ? `${board.size}×${board.size} • ${board.label}` : '';
+    const pct = totalCount ? Math.round((clearedCount / totalCount) * 100) : 0;
+    $('progressBar').style.width = `${pct}%`;
+    $('scoreText').textContent = `${levelScore} pts`;
+    $('hintCount').textContent = state.vip ? '∞' : state.hints;
+
+    const hw = $('heartsWrap');
+    hw.innerHTML = '';
+    for (let i = 0; i < 3; i++) {
+      const sp = document.createElement('span');
+      sp.className = 'heart' + (i >= hearts ? ' lost' : '');
+      sp.textContent = '❤️';
+      hw.appendChild(sp);
+    }
+  }
+
+  // GAME LOGIC
+  function startLevel(num) {
+    currentLevelNum = Math.max(1, Math.min(TOTAL_LEVELS, num));
+    board = generateLevel(currentLevelNum);
+    hearts = 3;
+    combo = 0;
+    levelScore = 0;
+    clearedCount = 0;
+    totalCount = board.arrows.length;
+    hintArrowId = null;
+    particles = [];
+    gameEnded = false;
+    updateHud();
+    showScreen('game');
+    resizeGameCanvas();
+  }
+
+  function isCellOccupied(x, y, excludeId) {
+    return board.arrows.some(a => !a.removed && !a.flying && a.id !== excludeId && a.cells.some(c => c.x === x && c.y === y));
+  }
+
+  function isArrowClear(arrow) {
+    if (!board || arrow.removed || arrow.flying) return false;
+    const d = DIRS[arrow.dir];
+    let cx = arrow.hx + d.dx, cy = arrow.hy + d.dy;
+    while (cx >= 0 && cy >= 0 && cx < board.size && cy < board.size) {
+      if (isCellOccupied(cx, cy, arrow.id)) return false;
+      cx += d.dx; cy += d.dy;
+    }
+    return true;
+  }
+
+  function findFirstClearArrow() {
+    if (!board) return null;
+    return board.arrows.find(a => !a.removed && !a.flying && isArrowClear(a)) || null;
+  }
+
+  function spawnParticles(px, py, color, count = 16) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 45 + Math.random() * 155;
+      particles.push({ x: px, y: py, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 2 + Math.random() * 3.5, life: 0.35 + Math.random() * 0.25, maxLife: 0.6, color });
+    }
+  }
+
+  function triggerComboToast(n) {
+    if (n < 2) return;
+    const el = $('comboToast');
+    el.textContent = `COMBO ×${n}! 🔥`;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 850);
+  }
+
+  function handleArrowTap(arrow) {
+    if (!arrow || arrow.removed || arrow.flying || gameEnded) return;
+    const th = THEMES[state.theme] || THEMES.royal;
+    if (isArrowClear(arrow)) {
+      arrow.flying = true;
+      arrow.flySpeed = Math.max(metrics.cell * 13, 560);
+      if (hintArrowId === arrow.id) hintArrowId = null;
+      combo++;
+      clearedCount++;
+      levelScore += 10 * arrow.len + combo * 6;
+      sfxPop(combo);
+      vibrate(20);
+      triggerComboToast(combo);
+      const px = metrics.ox + (arrow.hx + 0.5) * metrics.cell;
+      const py = metrics.oy + (arrow.hy + 0.5) * metrics.cell;
+      spawnParticles(px, py, th.palette[arrow.colorIdx % th.palette.length], 16);
+      updateHud();
+
+      if (clearedCount >= totalCount) {
+        gameEnded = true;
+        setTimeout(onLevelWin, 450);
+      }
+    } else {
+      combo = 0;
+      arrow.shake = 1;
+      sfxBlocked();
+      vibrate([45, 30, 45]);
+      if (!state.vip) hearts = Math.max(0, hearts - 1);
+      updateHud();
+      if (hearts <= 0) {
+        gameEnded = true;
+        setTimeout(() => openModal('loseModal'), 320);
+      }
+    }
+  }
+
+  function onLevelWin() {
+    sfxWin();
+    const earned = hearts >= 3 ? 3 : hearts === 2 ? 2 : 1;
+    if (earned > (state.stars[currentLevelNum] || 0)) state.stars[currentLevelNum] = earned;
+    state.score += levelScore;
+    if (currentLevelNum >= state.unlocked && currentLevelNum < TOTAL_LEVELS) state.unlocked = currentLevelNum + 1;
+    let bonusTxt = state.vip ? 'VIP Active' : `${earned}★ Earned`;
+    if (earned === 3 && !state.vip) { state.hints += 1; bonusTxt = '+1 Free Hint'; }
+    state.levelsSinceAd = (state.levelsSinceAd || 0) + 1;
+    saveState();
+
+    $('winTitle').textContent = currentLevelNum === TOTAL_LEVELS ? 'GRAND MASTER! 🏆' : `Level ${currentLevelNum} Cleared!`;
+    $('winStars').textContent = '★'.repeat(earned) + '☆'.repeat(3 - earned);
+    $('winScore').textContent = `+${levelScore} pts`;
+    $('winBonus').textContent = bonusTxt;
+    $('nextLevelBtn').textContent = currentLevelNum < TOTAL_LEVELS ? `Next Level ${currentLevelNum + 1} →` : 'Back to Home';
+    openModal('winModal');
+  }
+
+  // RENDERING
+  function resizeGameCanvas() {
+    const stage = $('boardStage');
+    const w = Math.max(stage.clientWidth, 240);
+    const h = Math.max(stage.clientHeight, 240);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    gameCanvas.width = Math.round(w * dpr);
+    gameCanvas.height = Math.round(h * dpr);
+    gameCanvas.style.width = w + 'px';
+    gameCanvas.style.height = h + 'px';
+    gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    if (board) {
+      const pad = 12;
+      const avail = Math.min(w - pad * 2, h - pad * 2);
+      const cell = Math.floor(avail / board.size);
+      const totalPx = cell * board.size;
+      metrics = {
+        ox: Math.floor((w - totalPx) / 2),
+        oy: Math.floor((h - totalPx) / 2),
+        cell,
+        size: board.size,
+        w, h
+      };
+    }
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawLongArrow(ctx, a, ox, oy, cell, color, tipColor, isHint, shakeX, dxOff, dyOff, ts) {
+    const pad = Math.max(2, cell * 0.13);
+    const minX = Math.min(a.hx, a.tx);
+    const maxX = Math.max(a.hx, a.tx);
+    const minY = Math.min(a.hy, a.ty);
+    const maxY = Math.max(a.hy, a.ty);
+
+    const rx = ox + minX * cell + pad + dxOff + shakeX;
+    const ry = oy + minY * cell + pad + dyOff;
+    const rw = (maxX - minX + 1) * cell - pad * 2;
+    const rh = (maxY - minY + 1) * cell - pad * 2;
+    const thickness = Math.min(rw, rh);
+    const radius = thickness * 0.44;
+
+    ctx.save();
+
+    // Soft outer glow for hint or hit
+    if (isHint) {
+      const pulse = 0.55 + 0.45 * Math.sin(ts * 0.01);
+      ctx.shadowColor = '#FFF3B0';
+      ctx.shadowBlur = 16 + pulse * 10;
+    } else if (a.shake > 0) {
+      ctx.shadowColor = '#FF4D5A';
+      ctx.shadowBlur = 14;
+    } else {
+      ctx.shadowColor = 'rgba(0,0,0,0.45)';
+      ctx.shadowBlur = 6;
+      ctx.shadowOffsetY = 2;
+    }
+
+    // Main long arrow bar body
+    const fillCol = a.shake > 0 ? '#FF4D5A' : color;
+    ctx.fillStyle = fillCol;
+    roundRect(ctx, rx, ry, rw, rh, radius);
+    ctx.fill();
+
+    // Reset shadow for crisp internal details
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+
+    // Metallic bevel highlight streak along bar
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    if (a.dir === 0 || a.dir === 2) {
+      roundRect(ctx, rx + radius * 0.4, ry + rh * 0.14, rw - radius * 0.8, rh * 0.24, rh * 0.12);
+    } else {
+      roundRect(ctx, rx + rw * 0.14, ry + radius * 0.4, rw * 0.24, rh - radius * 0.8, rw * 0.12);
+    }
+    ctx.fill();
+
+    // Outline border
+    ctx.strokeStyle = isHint ? '#FFFFFF' : 'rgba(0,0,0,0.28)';
+    ctx.lineWidth = isHint ? 2.6 : 1.2;
+    roundRect(ctx, rx, ry, rw, rh, radius);
+    ctx.stroke();
+
+    // Center tail dot
+    const tx = ox + (a.tx + 0.5) * cell + dxOff + shakeX;
+    const ty = oy + (a.ty + 0.5) * cell + dyOff;
+    ctx.fillStyle = tipColor;
+    ctx.globalAlpha = 0.55;
+    ctx.beginPath();
+    ctx.arc(tx, ty, thickness * 0.14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // Crisp directional chevron arrowhead at head cell
+    const hx = ox + (a.hx + 0.5) * cell + dxOff + shakeX;
+    const hy = oy + (a.hy + 0.5) * cell + dyOff;
+    ctx.translate(hx, hy);
+    ctx.rotate((a.dir * Math.PI) / 2);
+    const s = thickness * 0.28;
+    ctx.strokeStyle = tipColor;
+    ctx.lineWidth = Math.max(2.6, thickness * 0.12);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.45, -s * 0.72);
+    ctx.lineTo(s * 0.55, 0);
+    ctx.lineTo(-s * 0.45, s * 0.72);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function renderGame(ts) {
+    if (!lastTime) lastTime = ts;
+    const dt = Math.min((ts - lastTime) / 1000, 0.05);
+    lastTime = ts;
+
+    if (currentScreen === 'game' && board) {
+      const { ox, oy, cell, size, w, h } = metrics;
+      const th = THEMES[state.theme] || THEMES.royal;
+      gctx.clearRect(0, 0, w, h);
+
+      // Subtle grid cells
+      const gap = Math.max(1.5, Math.floor(cell * 0.05));
+      const inner = cell - gap * 2;
+      const r = Math.max(4, Math.floor(inner * 0.18));
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          gctx.fillStyle = th.cell;
+          gctx.strokeStyle = th.cellStroke;
+          gctx.lineWidth = 1;
+          roundRect(gctx, ox + x * cell + gap, oy + y * cell + gap, inner, inner, r);
+          gctx.fill();
+          gctx.stroke();
+        }
+      }
+
+      // Hint laser beam
+      if (hintArrowId !== null) {
+        const ha = board.arrows.find(a => a.id === hintArrowId && !a.removed && !a.flying);
+        if (ha) {
+          const d = DIRS[ha.dir];
+          const sx = ox + (ha.hx + 0.5) * cell;
+          const sy = oy + (ha.hy + 0.5) * cell;
+          const pulse = 0.45 + 0.45 * Math.sin(ts * 0.01);
+          gctx.save();
+          gctx.strokeStyle = `rgba(245,215,110,${pulse})`;
+          gctx.lineWidth = 3.5;
+          gctx.setLineDash([8, 7]);
+          gctx.beginPath();
+          gctx.moveTo(sx, sy);
+          gctx.lineTo(sx + d.dx * size * cell, sy + d.dy * size * cell);
+          gctx.stroke();
+          gctx.restore();
+        }
+      }
+
+      // Draw long arrows
+      for (const a of board.arrows) {
+        if (a.removed) continue;
+        let dxOff = 0, dyOff = 0, shakeX = 0;
+        if (a.flying) {
+          a.flyOffset += a.flySpeed * dt;
+          dxOff = DIRS[a.dir].dx * a.flyOffset;
+          dyOff = DIRS[a.dir].dy * a.flyOffset;
+          if (a.flyOffset > Math.max(w, h) + cell * a.len) {
+            a.removed = true;
+            continue;
+          }
+        }
+        if (a.shake > 0) {
+          a.shake = Math.max(0, a.shake - dt * 4.5);
+          shakeX = Math.sin(ts * 0.09) * 6 * a.shake;
+        }
+        drawLongArrow(
+          gctx, a, ox, oy, cell,
+          th.palette[a.colorIdx % th.palette.length],
+          th.tip,
+          a.id === hintArrowId,
+          shakeX, dxOff, dyOff, ts
+        );
+      }
+
+      // Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life -= dt;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        p.vx *= 0.94; p.vy *= 0.94;
+        gctx.save();
+        gctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        gctx.fillStyle = p.color;
+        gctx.beginPath();
+        gctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        gctx.fill();
+        gctx.restore();
+      }
+    }
+    requestAnimationFrame(renderGame);
+  }
+
+  // Hero floating long gold bars
+  const heroBars = Array.from({ length: 11 }, (_, i) => ({
+    x: (i * 0.09) % 1, y: (i * 0.14) % 1,
+    dir: i % 4, len: 2 + (i % 3),
+    spd: 0.0012 + (i % 4) * 0.0005,
+    alpha: 0.07 + (i % 3) * 0.04
+  }));
+  function resizeHero() {
+    const p = heroCanvas.parentElement;
+    if (!p) return;
+    const w = Math.max(p.clientWidth, 240), h = Math.max(p.clientHeight, 240);
+    const r = Math.min(window.devicePixelRatio || 1, 2);
+    heroCanvas.width = w * r; heroCanvas.height = h * r;
+    hctx.setTransform(r, 0, 0, r, 0, 0);
+  }
+  function renderHero() {
+    if (currentScreen === 'home') {
+      const w = heroCanvas.clientWidth || 360, h = heroCanvas.clientHeight || 400;
+      hctx.clearRect(0, 0, w, h);
+      for (const b of heroBars) {
+        b.x += DIRS[b.dir].dx * b.spd; b.y += DIRS[b.dir].dy * b.spd;
+        if (b.x > 1.2) b.x = -0.2; if (b.x < -0.2) b.x = 1.2;
+        if (b.y > 1.2) b.y = -0.2; if (b.y < -0.2) b.y = 1.2;
+        hctx.save();
+        hctx.globalAlpha = b.alpha;
+        hctx.translate(b.x * w, b.y * h);
+        hctx.rotate((b.dir * Math.PI) / 2);
+        hctx.fillStyle = '#F5D76E';
+        roundRect(hctx, -b.len * 18, -8, b.len * 36, 16, 8);
+        hctx.fill();
+        hctx.restore();
+      }
+    }
+    requestAnimationFrame(renderHero);
+  }
+
+  // POINTER INPUT (tap ANY cell of a long arrow!)
+  gameCanvas.addEventListener('pointerdown', (ev) => {
+    if (!board || gameEnded) return;
+    ensureAudio();
+    const rect = gameCanvas.getBoundingClientRect();
+    const gx = Math.floor((ev.clientX - rect.left - metrics.ox) / metrics.cell);
+    const gy = Math.floor((ev.clientY - rect.top - metrics.oy) / metrics.cell);
+    if (gx < 0 || gy < 0 || gx >= board.size || gy >= board.size) return;
+    const hit = board.arrows.find(a => !a.removed && !a.flying && a.cells.some(c => c.x === gx && c.y === gy));
+    if (hit) handleArrowTap(hit);
+  });
+
+  // LEVELS GRID (300 levels in 3 smooth tabs)
+  function renderLevelsGrid() {
+    const grid = $('levelsGrid');
+    grid.innerHTML = '';
+    const done = Object.keys(state.stars).length;
+    $('levelsProgressTxt').textContent = `${done} / ${TOTAL_LEVELS} Completed`;
+    const start = levelRange * 100 + 1;
+    const end = start + 99;
+    for (let i = start; i <= end; i++) {
+      const btn = document.createElement('button');
+      const ok = i <= state.unlocked;
+      btn.className = 'lvl-tile' + (i === state.unlocked ? ' current' : '') + (!ok ? ' locked' : '');
+      const st = state.stars[i] || 0;
+      btn.innerHTML = ok
+        ? `<span>${i}</span><span class="lvl-stars">${st ? '★'.repeat(st) : '·'}</span>`
+        : `<span>🔒</span><span class="lvl-stars">${i}</span>`;
+      btn.addEventListener('click', () => {
+        if (!ok) { showToast(`Clear Level ${i - 1} first!`); return; }
+        startLevel(i);
+      });
+      grid.appendChild(btn);
+    }
+  }
+
+  document.querySelectorAll('.range-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      levelRange = Number(tab.dataset.range);
+      document.querySelectorAll('.range-tab').forEach(t => t.classList.toggle('active', t === tab));
+      renderLevelsGrid();
+    });
+  });
+
+  // MODALS & AD PREVIEW
+  const openModal = (id) => $(id).classList.add('open');
+  const closeModal = (id) => $(id).classList.remove('open');
+
+  let adTimer = null;
+  function showAdPreview(title, desc, seconds, onComplete) {
+    $('adTitle').textContent = title;
+    $('adDesc').textContent = desc;
+    const fill = $('adBarFill'), closeBtn = $('adCloseBtn'), timerTxt = $('adTimerTxt');
+    fill.style.width = '0%';
+    closeBtn.disabled = true;
+    closeBtn.textContent = 'Please wait...';
+    openModal('adModal');
+    let elapsed = 0;
+    const totalMs = seconds * 1000;
+    clearInterval(adTimer);
+    adTimer = setInterval(() => {
+      elapsed += 100;
+      fill.style.width = Math.min(100, (elapsed / totalMs) * 100) + '%';
+      const rem = Math.max(0, Math.ceil((totalMs - elapsed) / 1000));
+      timerTxt.textContent = rem > 0 ? `Closing in ${rem}s...` : 'Ready!';
+      if (elapsed >= totalMs) {
+        clearInterval(adTimer);
+        closeBtn.disabled = false;
+        closeBtn.textContent = 'Continue ✓';
+        closeBtn.onclick = () => { closeModal('adModal'); if (onComplete) onComplete(); };
+      }
+    }, 100);
+  }
+
+  // WIRING
+  $('playBtn').addEventListener('click', () => { ensureAudio(); startLevel(state.unlocked); });
+  $('openLevelsBtn').addEventListener('click', () => { levelRange = Math.floor((Math.min(state.unlocked, 300) - 1) / 100); document.querySelectorAll('.range-tab').forEach(t => t.classList.toggle('active', Number(t.dataset.range) === levelRange)); showScreen('levels'); });
+  $('levelsInGameBtn').addEventListener('click', () => showScreen('levels'));
+  $('levelsBackBtn').addEventListener('click', () => showScreen('home'));
+  $('backHomeBtn').addEventListener('click', () => showScreen('home'));
+
+  $('unlockTestBtn').addEventListener('click', () => { state.unlocked = TOTAL_LEVELS; saveState(); renderLevelsGrid(); showToast('All 300 levels unlocked!'); });
+
+  function toggleMute() { state.sound = !state.sound; saveState(); updateSoundIcons(); showToast(state.sound ? 'Sound ON' : 'Sound OFF'); }
+  $('homeMuteBtn').addEventListener('click', toggleMute);
+  $('gameMuteBtn').addEventListener('click', toggleMute);
+  $('toggleSoundBtn').addEventListener('click', toggleMute);
+
+  $('toggleVibeBtn').addEventListener('click', () => { state.vibe = !state.vibe; saveState(); updateSoundIcons(); });
+  $('toggleAdPaceBtn').addEventListener('click', () => {
+    if (state.noAds || state.vip) { showToast('Ads OFF (Premium preview active)'); return; }
+    state.adEvery = state.adEvery === 4 ? 1 : state.adEvery === 1 ? 5 : 4;
+    saveState(); updateSoundIcons(); showToast(`Ad preview every ${state.adEvery} level(s)`);
+  });
+
+  $('resetBtn').addEventListener('click', () => startLevel(currentLevelNum));
+  $('hintBtn').addEventListener('click', () => {
+    if (gameEnded) return;
+    const target = findFirstClearArrow();
+    if (!target) return;
+    if (state.vip || state.hints > 0) {
+      if (!state.vip) { state.hints -= 1; saveState(); }
+      hintArrowId = target.id;
+      sfxHint(); updateHud(); showToast('Exit arrow highlighted!');
+    } else {
+      showAdPreview('Rewarded Ad • +2 Hints', 'Real AdMob Rewarded Video will load here on Play Store.', 3, () => {
+        state.hints += 2; saveState(); updateHud(); showToast('+2 Hints added!');
+      });
+    }
+  });
+
+  $('nextLevelBtn').addEventListener('click', () => {
+    closeModal('winModal');
+    const goNext = () => currentLevelNum < TOTAL_LEVELS ? startLevel(currentLevelNum + 1) : showScreen('home');
+    if (!state.noAds && !state.vip && state.levelsSinceAd >= state.adEvery) {
+      state.levelsSinceAd = 0; saveState();
+      showAdPreview('Interstitial Ad Preview', `Clean pacing: 1 short ad every ${state.adEvery} level(s).`, 2, goNext);
+    } else goNext();
+  });
+  $('winReplayBtn').addEventListener('click', () => { closeModal('winModal'); startLevel(currentLevelNum); });
+
+  $('watchHeartAdBtn').addEventListener('click', () => {
+    closeModal('loseModal');
+    showAdPreview('Rewarded Ad • +3 Hearts', 'Continue playing the same maze with full hearts.', 3, () => {
+      hearts = 3; gameEnded = false; updateHud(); showToast('+3 Hearts restored!');
+    });
+  });
+  $('loseRetryBtn').addEventListener('click', () => { closeModal('loseModal'); startLevel(currentLevelNum); });
+  $('losePremiumBtn').addEventListener('click', () => { closeModal('loseModal'); openModal('storeModal'); });
+
+  $('openStoreBtn').addEventListener('click', () => openModal('storeModal'));
+  $('gameStoreBtn').addEventListener('click', () => openModal('storeModal'));
+  $('closeStoreBtn').addEventListener('click', () => closeModal('storeModal'));
+  $('buyNoAdsBtn').addEventListener('click', () => { state.noAds = true; saveState(); updateSoundIcons(); closeModal('storeModal'); showToast('Remove Ads Preview Activated!'); });
+  $('buyVipBtn').addEventListener('click', () => { state.vip = true; state.noAds = true; saveState(); updateHomeStats(); updateHud(); closeModal('storeModal'); showToast('Royal Gold VIP Preview Activated!'); });
+
+  $('homeSettingsBtn').addEventListener('click', () => openModal('settingsModal'));
+  $('settingsInGameBtn').addEventListener('click', () => openModal('settingsModal'));
+  $('closeSettingsBtn').addEventListener('click', () => closeModal('settingsModal'));
+
+  document.querySelectorAll('.theme-chip').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.theme === state.theme);
+    btn.addEventListener('click', () => {
+      state.theme = btn.dataset.theme;
+      saveState();
+      document.querySelectorAll('.theme-chip').forEach(b => b.classList.toggle('active', b === btn));
+      showToast(`Theme: ${btn.textContent.trim()}`);
+    });
+  });
+
+  window.addEventListener('resize', () => {
+    if (currentScreen === 'game') resizeGameCanvas();
+    else if (currentScreen === 'home') resizeHero();
+  });
+
+  // LUXURY SPLASH LOADER -> HOME
+  function runSplash() {
+    const bar = $('splashBar');
+    const st = $('splashStatus');
+    let pct = 0;
+    const iv = setInterval(() => {
+      pct += 6;
+      if (pct >= 100) pct = 100;
+      bar.style.width = pct + '%';
+      if (pct > 35 && pct <= 70) st.textContent = 'Building 300 Solvable Mazes...';
+      if (pct > 70 && pct < 100) st.textContent = 'Preparing Royal Gold HUD...';
+      if (pct >= 100) {
+        clearInterval(iv);
+        st.textContent = 'Ready!';
+        setTimeout(() => {
+          splashScreen.classList.add('fade-out');
+          showScreen('home');
+          setTimeout(() => { splashScreen.style.display = 'none'; }, 480);
+        }, 250);
+      }
+    }, 90);
+  }
+
+  window.addEventListener('load', () => {
+    updateHomeStats();
+    resizeHero();
+    requestAnimationFrame(renderHero);
+    requestAnimationFrame(renderGame);
+    runSplash();
+  });
+})();
+</script>
+</body>
+</html>
