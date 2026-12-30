@@ -11,8 +11,8 @@ android {
         applicationId = "com.novatrixdigital.arrowescape"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
     }
 
     buildTypes {
@@ -37,7 +37,5 @@ android {
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
-    // Play Store Phase: Uncomment when adding AdMob & Play Billing IDs
-    // implementation("com.google.android.gms:play-services-ads:23.3.0")
-    // implementation("com.android.billingclient:billing-ktx:7.0.0")
+    implementation("com.google.android.gms:play-services-ads:23.3.0")
 }

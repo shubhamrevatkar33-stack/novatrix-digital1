@@ -1466,8 +1466,13 @@
       if (!state.vip) { state.hints -= 1; saveState(); }
       hintArrowId = target.id;
       sfxHint(); updateHud(); showToast('Exit arrow highlighted!');
+    } else if (window.AndroidAds) {
+      window.__onRewardEarned = () => { state.hints += 2; saveState(); updateHud(); showToast('+2 Hints added!'); };
+      window.__onRewardClosed = () => { showToast('Ad skipped — no reward added.'); };
+      window.__onRewardFailed = () => { showToast('Ad loading... please try again in a few seconds.'); };
+      window.AndroidAds.showRewarded();
     } else {
-      showAdPreview('Rewarded Ad • +2 Hints', 'Real AdMob Rewarded Video will load here on Play Store.', 3, () => {
+      showAdPreview('Rewarded Ad • +2 Hints', 'Ad preview (real AdMob loads in Android APK).', 3, () => {
         state.hints += 2; saveState(); updateHud(); showToast('+2 Hints added!');
       });
     }
@@ -1478,7 +1483,12 @@
     const goNext = () => currentLevelNum < TOTAL_LEVELS ? startLevel(currentLevelNum + 1) : showScreen('home');
     if (!state.noAds && !state.vip && state.levelsSinceAd >= state.adEvery) {
       state.levelsSinceAd = 0; saveState();
-      showAdPreview('Interstitial Ad Preview', `Clean pacing: 1 short ad every ${state.adEvery} level(s).`, 2, goNext);
+      if (window.AndroidAds) {
+        window.__onInterstitialDone = goNext;
+        window.AndroidAds.showInterstitial();
+      } else {
+        showAdPreview('Interstitial Ad Preview', `Clean pacing: 1 short ad every ${state.adEvery} level(s).`, 2, goNext);
+      }
     } else goNext();
   });
   $('winReplayBtn').addEventListener('click', () => { closeModal('winModal'); startLevel(currentLevelNum); });
